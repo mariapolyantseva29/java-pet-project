@@ -6,10 +6,10 @@ import org.springframework.stereotype.Component;
 import java.util.UUID;
 
 @Component("securityService")
-public class SecurituService {
+public class SecurityService {
     private final SituationRepository repository;
 
-    public SecurituService(SituationRepository repository) {
+    public SecurityService(SituationRepository repository) {
         this.repository = repository;
     }
 

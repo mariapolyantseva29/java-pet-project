@@ -8,6 +8,7 @@ import org.hibernate.annotations.UuidGenerator;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Table(name = "situations")
@@ -74,6 +75,22 @@ public class SituationEntity {
     public void setThoughts(List<ThoughtEntity> thoughts) { this.thoughts = thoughts; }
 
     public void addThought(ThoughtEntity thought) {
-        thoughts.add(thought);
+        if (thought.getId() == null) {
+            thoughts.add(thought);
+            return;
+        }
+
+        Optional<ThoughtEntity> sameThought = thoughts
+                .stream()
+                .filter(existingThought -> thought.getId().equals(existingThought.getId()))
+                .findAny();
+
+        if (sameThought.isPresent()) {
+            int index = thoughts.indexOf(sameThought.get());
+
+            thoughts.set(index, thought);
+        } else {
+            thoughts.add(thought);
+        }
     }
 }

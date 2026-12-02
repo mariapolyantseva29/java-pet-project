@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import org.apache.kafka.common.protocol.types.Field;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,8 @@ public class SituationRequest {
     @Size(min = 3, max = 500, message = "Description must be from 3 to 500 symbols")
     private String description;
 
+    private String status;
+
     @Valid
     private List<ThoughtRequest> thoughts = new ArrayList<ThoughtRequest>();
 
@@ -25,6 +28,7 @@ public class SituationRequest {
         this.id = id;
         this.description = description;
         this.thoughts = thoughts;
+        this.status = defineStatus();
     }
 
     public UUID getId() {
@@ -43,4 +47,17 @@ public class SituationRequest {
         return thoughts;
     }
     public void setThoughts(List<ThoughtRequest> thoughts) { this.thoughts = thoughts; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public String defineStatus() {
+        if (thoughts.size() == 0) {
+            return "EMPTY";
+        }
+
+        boolean done = thoughts.stream().noneMatch(thought -> thought.getRealContent().isEmpty());
+
+        return done ? "DONE" : "EDITED";
+    }
 }

@@ -1,14 +1,12 @@
 package com.bright.thought.service;
 
 import com.bright.thought.dto.SituationRequest;
-import com.bright.thought.dto.ThoughtRequest;
 import com.bright.thought.entity.SituationEntity;
 import com.bright.thought.entity.ThoughtEntity;
 import com.bright.thought.exception.ResourceNotFoundException;
 import com.bright.thought.repository.SituationRepository;
 import com.bright.thought.repository.ThoughtRepository;
 import jakarta.transaction.Transactional;
-import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -109,16 +107,10 @@ public class SituationService {
             }
         });
 
-        if (!newThoughts.isEmpty()) {
-            thoughtRepository.saveAll(newThoughts);
-        }
-        if (!updatedThoughts.isEmpty()) {
-            thoughtRepository.saveAll(updatedThoughts);
-        }
         List<ThoughtEntity> allThoughts = Stream.concat(newThoughts.stream(), updatedThoughts.stream())
                                                 .collect(Collectors.toList());
 
-        situation.setThoughts(allThoughts);
+        allThoughts.forEach(situation::addThought);
 
         return mapper.toSituationRequest(situation);
     }
